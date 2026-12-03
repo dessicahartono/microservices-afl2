@@ -140,18 +140,7 @@ File `.env` jangan ikut dikumpulkan atau diunggah ke GitHub (sudah dimasukkan ke
 
 Di bagian bawah setiap halaman ada tulisan **"Dilayani oleh container: web1/web2"** untuk menunjukkan load balancer bekerja.
 
-## Kesesuaian dengan ketentuan tugas
-
-| Ketentuan | Skor | Di mana |
-|---|---|---|
-| Minimal 2 image (web dan database) | 20 | `microservices-web` dan `microservices-db`, plus `microservices-auth` dan `microservices-nginx` |
-| Dockerfile untuk build image | 20 | `web/Dockerfile`, `auth/Dockerfile`, `db/Dockerfile`, `nginx/Dockerfile` |
-| Docker volume | 15 | Volume `db_data` di-mount ke `/var/lib/mysql`, jadi data user tidak hilang walaupun container dihapus |
-| Docker network | 15 | Network `frontend` (nginx dan web), `service` (web dan auth), dan `backend` (auth dan db). Database hanya satu network dengan auth |
-| docker-compose.yml | 15 | `docker-compose.yml` menjalankan db, auth, web1, web2, dan nginx |
-| Load balancer | 15 | Nginx membagi request ke `web1` dan `web2` secara bergantian (round robin), lihat `nginx/nginx.conf` |
-
-## Cara membuktikan setiap ketentuan (untuk screenshot laporan)
+## Cara mengecek setiap ketentuan
 
 **1. Image yang terbentuk**
 ```bash
