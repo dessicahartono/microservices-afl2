@@ -1,0 +1,32 @@
+<main class="card">
+  <header class="card-head">
+    <h1>Daftar</h1>
+    <img src="/img/logo-microservices.svg" alt="MICROSERVICES">
+    <svg class="wave" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V18C60 4 120 0 200 10s150 14 200 2v22z" fill="#fff"/></svg>
+  </header>
+  <div class="card-body">
+    <% if (locals.error) { %><p class="error" role="alert"><%= locals.error %></p><% } %>
+    <form method="post" action="/register">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="<%= locals.username || '' %>" required minlength="3" maxlength="30" autocomplete="username">
+      <label for="password">Password</label>
+      <div class="pw">
+        <input id="password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter">
+        <button type="button" class="eye" data-eye="password" aria-label="Tampilkan atau sembunyikan password" aria-pressed="false">Lihat</button>
+      </div>
+      <label for="confirm_password">Confirm Password</label>
+      <div class="pw">
+        <input id="confirm_password" name="confirm_password" type="password" required minlength="6" autocomplete="new-password">
+        <button type="button" class="eye" data-eye="confirm_password" aria-label="Tampilkan atau sembunyikan confirm password" aria-pressed="false">Lihat</button>
+      </div>
+      <button type="submit" class="btn">Daftar</button>
+    </form>
+    <% if (googleEnabled) { %>
+    <p class="or">atau</p>
+    <button type="button" id="google-btn" class="google"><img src="/img/google.svg" alt=""><span>Daftar dengan Google</span></button>
+    <p id="google-error" class="error" role="alert"></p>
+    <% } %>
+    <p class="note">Sudah punya akun? <a href="/login">Masuk</a></p>
+    <p class="note">Dengan melanjutkan, kamu menyetujui <b>Syarat &amp; Ketentuan</b> dan sudah diberi tahu tentang <b>Kebijakan Privasi</b> kami.</p>
+  </div>
+</main>

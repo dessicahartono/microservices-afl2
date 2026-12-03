@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | MICROSERVICES</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Fredoka:wght@700&display=swap">
+  <script src="/ui.js" defer></script>
+</head>
+<body class="<%= locals.page || 'auth' %>">
+<%- body %>
+<p class="served">Dilayani oleh container: <b><%= instance %></b></p>
+<% if (locals.showGoogle) { %>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+  const auth = getAuth(initializeApp(<%- firebaseConfigJson %>));
+  const errorText = document.getElementById('google-error');
+
+  document.getElementById('google-btn').addEventListener('click', async () => {
+    errorText.textContent = '';
+    try {
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      const idToken = await result.user.getIdToken();
+      const res = await fetch('/auth/firebase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+      const data = await res.json().catch(() => ({}));
+      await signOut(auth); // sesi selanjutnya diurus oleh cookie server
+      if (!res.ok) throw new Error(data.error || 'Login Google gagal.');
+      window.location.href = '/dashboard?login=1';
+    } catch (err) {
+      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
+      errorText.textContent = err.message || 'Login Google gagal.';
+    }
+  });
+</script>
+<% } %>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "microservices-auth",
+  "version": "1.0.0",
+  "description": "Auth service: register, login, dan verifikasi Google",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "firebase-admin": "^12.7.0",
+    "mysql2": "^3.11.5"
+  }
+}

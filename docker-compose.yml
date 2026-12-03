@@ -1,0 +1,115 @@
+# Soal 1 - Aplikasi web login & register berbasis microservice
+# Jalankan: docker compose up --build
+# Buka:     http://localhost:8080
+
+name: microservices-afl2
+
+services:
+  # ---------- Database (image 2) ----------
+  db:
+    build: ./db
+    image: microservices-db
+    container_name: microservices-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib diisi di .env}
+      MYSQL_DATABASE: microservices_db
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: ${DB_PASSWORD:?wajib diisi di .env}
+    volumes:
+      - db_data:/var/lib/mysql          # docker volume: data user tidak hilang saat container dihapus
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Auth service
+  auth:
+    build: ./auth
+    image: microservices-auth
+    container_name: microservices-auth
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: appuser
+      DB_PASSWORD: ${DB_PASSWORD:?wajib diisi di .env}
+      DB_NAME: microservices_db
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - service
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # ---------- Web service (image 1), 2 container ----------
+  web1:
+    build: ./web
+    image: microservices-web
+    container_name: microservices-web1
+    environment: &web_env
+      INSTANCE_NAME: web1
+      AUTH_URL: http://auth:4000
+      SESSION_SECRET: ${SESSION_SECRET:?wajib diisi di .env}
+      # Opsional, diambil dari .env
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+    depends_on:
+      auth:
+        condition: service_healthy
+    networks:
+      - service
+      - frontend
+    restart: unless-stopped
+
+  web2:
+    build: ./web                        # kode dan Dockerfile yang sama dengan web1
+    image: microservices-web
+    container_name: microservices-web2
+    environment:
+      <<: *web_env
+      INSTANCE_NAME: web2
+    depends_on:
+      auth:
+        condition: service_healthy
+    networks:
+      - service
+      - frontend
+    restart: unless-stopped
+
+  # ---------- Load balancer (image 3) ----------
+  nginx:
+    build: ./nginx
+    image: microservices-nginx
+    container_name: microservices-nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - web1
+      - web2
+    networks:
+      - frontend
+    restart: unless-stopped
+
+# frontend: nginx-web, service: web-auth, backend: auth-db
+networks:
+  frontend:
+    driver: bridge
+  service:
+    driver: bridge
+  backend:
+    driver: bridge
+
+# docker volume untuk menyimpan data MySQL
+volumes:
+  db_data:
